@@ -1,0 +1,18 @@
+build/
+out/
+.vs/
+*.user
+*.suo
+*.log
+*.lib
+*.exp
+*.obj
+*.pdb
+__pycache__/
+*.pyc
+
+# Allow the shipped drop-in binaries; ignore any other DLLs
+*.dll
+!version.dll
+!LuxVelum.dll
+!LuxVelum_real.dll

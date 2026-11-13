@@ -1,0 +1,97 @@
+# DayForce
+
+Force clear **midday** or **midnight** lighting on WoW **3.3.5a (build 12340)** with a hotkey. Uses the client’s own DayNight light-blend so the sky looks correct (not a fake color stamp).
+
+Works with:
+
+- A **stock / pure 3.3.5a WotLK** client (build 12340)
+- A **St0ny AIO–patched** client (Project Reforged / LuxVelum / Lexara, etc.)
+
+**Prebuilt DLLs are included** — no compile required for normal install.
+
+## Hotkey
+
+**Ctrl+Alt+F8** cycles:
+
+`OFF` → `DAY` (12:00) → `NIGHT` (00:00) → `OFF`
+
+## Disclaimer
+
+DayForce injects into the client (`version.dll` + memory hooks). **Anti-cheat or server-side checks may detect it.** Using it can get you warned or banned depending on the realm. **Ask your server / private-server staff whether client mods like this are allowed before you use it.** You are responsible for following that server’s rules.
+
+`LuxVelum.dll` / `LuxVelum_real.dll` in this repo are third-party; DayForce only chain-loads them when present.
+
+## Requirements
+
+- `Wow.exe` **build 12340**, image base `0x400000`, PE timestamp `0x4C2452FE`
+- Back up your WoW folder before installing
+
+## Included files
+
+| File | What it is |
+|------|------------|
+| `version.dll` | DayForce (drop-in) |
+| `LuxVelum_real.dll` | Bridge — LuxVelum loader (optional) |
+| `LuxVelum.dll` | LuxVelum fog/water payload (optional) |
+
+## Install — DayForce only
+
+1. Close WoW.
+2. Copy **`version.dll`** from this repo next to `Wow.exe`.
+3. Launch. Check `DayForce.log` for `DayForce armed`.
+
+You may see `FATAL: could not load LuxVelum_real.dll` — expected if you skipped LuxVelum. Day/night still works.
+
+## Install — DayForce + LuxVelum
+
+You need **both** `LuxVelum_real.dll` and `LuxVelum.dll`.  
+`LuxVelum_real.dll` is only the **bridge**. Without it, DayForce still works but LuxVelum effects will not load.
+
+1. Close WoW.
+2. If you already have a LuxVelum `version.dll` in the WoW folder, remove or rename it (DayForce replaces that slot).
+3. Copy from this repo into the WoW folder:
+   - `version.dll` (DayForce)
+   - `LuxVelum_real.dll` (bridge)
+   - `LuxVelum.dll` (payload)
+4. Also keep LuxVelum’s data files if you use them: `LuxVelum.ini`, `fogdata.bin`, `waterdata.bin` (from a LuxVelum release — not always bundled here).
+
+Load order:
+
+```
+Wow.exe → version.dll (DayForce) → LuxVelum_real.dll (bridge) → LuxVelum.dll
+```
+
+## Build from source (optional)
+
+```bat
+cmake -S . -B build -G "Visual Studio 18 2026" -A Win32
+cmake --build build --config Release
+```
+
+Output: `build\Release\version.dll` (Win32). Any Win32 MSVC generator works (e.g. `"Visual Studio 17 2022" -A Win32`).
+
+## What it does
+
+1. Freezes day-fraction + clock to 12:00 or 00:00 (clears storm weight).
+2. Hooks the stock DayNight light-blend so it rebuilds sky/lights from that time.
+3. Blocks the known day-fraction store when it targets the day object (stops flicker).
+
+Does **not** replace Lexara or other St0ny DLL loads.
+
+## Uninstall
+
+**With LuxVelum:** delete DayForce `version.dll`. To restore stock LuxVelum loading, put LuxVelum’s original loader back as `version.dll` (or use whatever load method your St0ny patch uses).
+
+**Without LuxVelum:** delete `version.dll`.
+
+## Troubleshooting
+
+| Symptom | Check |
+|---------|--------|
+| Hotkey does nothing | `DayForce.log` — need `Image verified OK` and `DayForce armed` |
+| `Image base/timestamp mismatch` | Wrong client build; need 12340 @ base `0x400000` |
+| LuxVelum effects gone | Confirm `LuxVelum_real.dll` + `LuxVelum.dll` are next to `Wow.exe`, and DayForce is `version.dll` |
+| Game won’t start with LuxVelum | `FATAL: could not load LuxVelum_real.dll` — bridge file missing or misnamed |
+| Flicker / wrong sky | Need a build that logs `pre-set time, then stock blend` |
+
+Log file: `DayForce.log` next to `Wow.exe`.
