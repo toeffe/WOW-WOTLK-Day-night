@@ -19,7 +19,7 @@ Works with:
 
 DayForce injects into the client (`version.dll` + memory hooks). **Anti-cheat or server-side checks may detect it.** Using it can get you warned or banned depending on the realm. **Ask your server / private-server staff whether client mods like this are allowed before you use it.** You are responsible for following that server’s rules.
 
-`LuxVelum.dll` / `LuxVelum_real.dll` in this repo are third-party; DayForce only chain-loads them when present.
+`Luxvelum.dll` / `LuxVelum_real.dll` in this repo are third-party (LuxVelum 1.2.0); DayForce only chain-loads them when present.
 
 ## Requirements
 
@@ -31,8 +31,8 @@ DayForce injects into the client (`version.dll` + memory hooks). **Anti-cheat or
 | File | What it is |
 |------|------------|
 | `version.dll` | DayForce (drop-in) |
-| `LuxVelum_real.dll` | Bridge — LuxVelum loader (optional) |
-| `LuxVelum.dll` | LuxVelum fog/water payload (optional) |
+| `LuxVelum_real.dll` | Bridge — LuxVelum 1.2.0 loader (optional) |
+| `Luxvelum.dll` | LuxVelum 1.2.0 fog/water payload (optional) |
 
 ## Install — DayForce only
 
@@ -42,24 +42,31 @@ DayForce injects into the client (`version.dll` + memory hooks). **Anti-cheat or
 
 You may see `FATAL: could not load LuxVelum_real.dll` — expected if you skipped LuxVelum. Day/night still works.
 
-## Install — DayForce + LuxVelum
+## Install — DayForce + LuxVelum 1.2.0
 
-You need **both** `LuxVelum_real.dll` and `LuxVelum.dll`.  
-`LuxVelum_real.dll` is only the **bridge**. Without it, DayForce still works but LuxVelum effects will not load.
+You need **both** `LuxVelum_real.dll` and `Luxvelum.dll`.  
+`LuxVelum_real.dll` is the LuxVelum 1.2.0 loader, renamed so DayForce can occupy `version.dll`. Without the bridge, DayForce still works but LuxVelum effects will not load. The loader imports `Luxvelum.dll` by that exact name.
 
 1. Close WoW.
 2. If you already have a LuxVelum `version.dll` in the WoW folder, remove or rename it (DayForce replaces that slot).
-3. Copy from this repo into the WoW folder:
+3. Copy from this repo into the WoW folder, next to `Wow.exe`:
    - `version.dll` (DayForce)
-   - `LuxVelum_real.dll` (bridge)
-   - `LuxVelum.dll` (payload)
-4. Also keep LuxVelum’s data files if you use them: `LuxVelum.ini`, `fogdata.bin`, `waterdata.bin` (from a LuxVelum release — not always bundled here).
+   - `LuxVelum_real.dll` (1.2.0 loader)
+   - `Luxvelum.dll` (1.2.0 payload)
+4. From the LuxVelum 1.2.0 `Luxvelum-Win32.zip` (not bundled in this repo), also copy:
+   - `WTF\Luxvelum.ini` — leave this file out of the copy if you want to keep an existing ini
+   - `Data\Luxvelum\fogdata.bin`
+   - `Data\Luxvelum\fogdata-without-darker-nights.bin`
+   - `Data\Luxvelum\waterdata.bin`
+   - `Data\Luxvelum\zones.ini`
 
 Load order:
 
 ```
-Wow.exe → version.dll (DayForce) → LuxVelum_real.dll (bridge) → LuxVelum.dll
+Wow.exe → version.dll (DayForce) → LuxVelum_real.dll (bridge) → Luxvelum.dll
 ```
+
+LuxVelum writes `Logs\Luxvelum.log`.
 
 ## Build from source (optional)
 
@@ -80,7 +87,7 @@ Does **not** replace Lexara or other St0ny DLL loads.
 
 ## Uninstall
 
-**With LuxVelum:** delete DayForce `version.dll`. To restore stock LuxVelum loading, put LuxVelum’s original loader back as `version.dll` (or use whatever load method your St0ny patch uses).
+**With LuxVelum:** delete DayForce `version.dll`. To restore stock LuxVelum 1.2.0 loading, put the original 1.2.0 loader back as `version.dll` (or use whatever load method your St0ny patch uses).
 
 **Without LuxVelum:** delete `version.dll`.
 
@@ -90,7 +97,7 @@ Does **not** replace Lexara or other St0ny DLL loads.
 |---------|--------|
 | Hotkey does nothing | `DayForce.log` — need `Image verified OK` and `DayForce armed` |
 | `Image base/timestamp mismatch` | Wrong client build; need 12340 @ base `0x400000` |
-| LuxVelum effects gone | Confirm `LuxVelum_real.dll` + `LuxVelum.dll` are next to `Wow.exe`, and DayForce is `version.dll` |
+| LuxVelum effects gone | Confirm `LuxVelum_real.dll` + `Luxvelum.dll` are next to `Wow.exe`, and DayForce is `version.dll`. Check `Logs\Luxvelum.log` |
 | Game won’t start with LuxVelum | `FATAL: could not load LuxVelum_real.dll` — bridge file missing or misnamed |
 | Flicker / wrong sky | Need a build that logs `pre-set time, then stock blend` |
 

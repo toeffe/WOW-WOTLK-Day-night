@@ -14,5 +14,5 @@ __pycache__/
 # Allow the shipped drop-in binaries; ignore any other DLLs
 *.dll
 !version.dll
-!LuxVelum.dll
+!Luxvelum.dll
 !LuxVelum_real.dll

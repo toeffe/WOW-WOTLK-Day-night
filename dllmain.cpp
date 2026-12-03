@@ -1,16 +1,15 @@
-// DayForce (Luxvelum-compatible build)
+// DayForce (Luxvelum 1.2.0-compatible build)
 //
 // Same day/night force-toggle as the original DayForce, but instead of
-// proxying the real SYSTEM version.dll, this build chain-loads Luxvelum's
-// own version.dll (which you must rename to LuxVelum_real.dll - see
-// README), forwards all 17 of its real exports to it, and adds the
+// proxying the real SYSTEM version.dll, this build chain-loads Luxvelum
+// 1.2.0's own version.dll (which you must rename to LuxVelum_real.dll -
+// see README), forwards all 17 of its real exports to it, and adds the
 // day-fraction force/hotkey logic on top. This lets Luxvelum's fog/water
 // effects keep working exactly as before, with DayForce layered in.
 //
 // Load order: Wow.exe imports version.dll -> loads THIS DLL (renamed to
-// version.dll) -> this DLL loads LuxVelum_real.dll (the renamed original
-// Luxvelum loader) -> that loads the actual LuxVelum.dll payload, same as
-// it always did.
+// version.dll) -> this DLL loads LuxVelum_real.dll (the renamed 1.2.0
+// loader) -> that loader's import of Luxvelum.dll loads the payload.
 //
 // THIS IS UNTESTED. Same caveats as the original DayForce: verify the
 // image base/timestamp check actually matches your client, back up your
